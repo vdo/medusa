@@ -1269,7 +1269,9 @@ def main(ctx, version):
               help='Automatically install missing linters without prompting')
 @click.option('--no-install', is_flag=True,
               help='Never prompt for installation (same as --install-mode never)')
-def scan(target, workers, quick, force, no_cache, fail_on, output, output_formats, no_report, install_mode, auto_install, no_install):
+@click.option('--ignore', 'ignore_patterns', multiple=True,
+              help='Ignore files/directories matching this name (can specify multiple)')
+def scan(target, workers, quick, force, no_cache, fail_on, output, output_formats, no_report, install_mode, auto_install, no_install, ignore_patterns):
     """
     Scan a directory or file for security issues.
 
@@ -1282,6 +1284,8 @@ def scan(target, workers, quick, force, no_cache, fail_on, output, output_format
         medusa scan --quick .            # Only scan changed files
         medusa scan --force /path/to/project  # Force full rescan
         medusa scan --fail-on high .     # Fail on HIGH+ issues
+        medusa scan --ignore vendor .    # Ignore 'vendor' directories
+        medusa scan --ignore test --ignore docs .  # Ignore multiple patterns
     """
     # Validate target is a directory (Issue #2 fix)
     target_path = Path(target)
@@ -1299,6 +1303,8 @@ def scan(target, workers, quick, force, no_cache, fail_on, output, output_format
 
     console.print(f"\n[cyan]🎯 Target:[/cyan] {target}")
     console.print(f"[cyan]🔧 Mode:[/cyan] {'Quick' if quick else 'Force' if force else 'Full'}")
+    if ignore_patterns:
+        console.print(f"[cyan]🚫 Ignoring:[/cyan] {', '.join(ignore_patterns)}")
 
     # Run CodePatternAnalyzer for smart scanner selection
     from medusa.core.pattern_analyzer import CodePatternAnalyzer
@@ -1361,7 +1367,8 @@ def scan(target, workers, quick, force, no_cache, fail_on, output, output_format
             project_root=Path(target),
             workers=workers,
             use_cache=not no_cache and not force,
-            quick_mode=quick
+            quick_mode=quick,
+            ignore_patterns=list(ignore_patterns) if ignore_patterns else None
         )
 
         # Find files

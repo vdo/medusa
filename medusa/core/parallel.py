@@ -199,11 +199,13 @@ class MedusaParallelScanner:
                  project_root: Path,
                  workers: int = None,
                  use_cache: bool = True,
-                 quick_mode: bool = False):
+                 quick_mode: bool = False,
+                 ignore_patterns: List[str] = None):
         self.project_root = project_root.absolute()
         self.workers = workers or cpu_count()
         self.use_cache = use_cache
         self.quick_mode = quick_mode
+        self.ignore_patterns = ignore_patterns or []
         self.cache = MedusaCacheManager() if use_cache else None
 
         # Load configuration from .medusa.yml
@@ -269,6 +271,11 @@ class MedusaParallelScanner:
         for venv in detected_venvs:
             if venv not in exclude_paths:
                 exclude_paths.append(venv)
+
+        # Add CLI --ignore patterns to exclusions
+        for pattern in self.ignore_patterns:
+            if pattern not in exclude_paths:
+                exclude_paths.append(pattern)
 
         def is_path_excluded(file_path: Path) -> bool:
             """Check if path matches any exclusion pattern"""

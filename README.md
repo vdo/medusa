@@ -457,6 +457,12 @@ medusa scan . --fail-on high
 
 # Custom output directory
 medusa scan . -o /tmp/reports
+
+# Ignore specific directories (e.g., Terraform cache)
+medusa scan . --ignore .terraform
+
+# Ignore multiple patterns
+medusa scan . --ignore .terraform --ignore vendor --ignore fixtures
 ```
 
 ### Install Commands
@@ -549,6 +555,7 @@ medusa override path/to/file.yaml --remove
 | `-o, --output PATH` | Custom output directory for reports |
 | `--format FORMAT` | Output format: `json`, `html`, `sarif`, `junit`, `text` (can specify multiple) |
 | `--no-report` | Skip generating HTML report |
+| `--ignore PATTERN` | Ignore files/directories matching name (can specify multiple) |
 | `--install-mode MODE` | Tool installation: `batch`, `progressive`, `never` |
 | `--auto-install` | Automatically install missing tools without prompting |
 | `--no-install` | Never attempt to install missing tools |
