@@ -442,6 +442,21 @@ class ScannerRegistry:
         }
 
         for scanner in self.scanners:
+            # Check if scanner is disabled via config
+            if config and config.scanners_disabled:
+                # Check against both class name (e.g., 'BanditScanner') and tool name (e.g., 'bandit')
+                scanner_identifiers = {scanner.name.lower(), scanner.tool_name.lower()}
+                disabled_lower = {s.lower() for s in config.scanners_disabled}
+                if scanner_identifiers & disabled_lower:
+                    continue  # Skip disabled scanner
+
+            # Check if only specific scanners are enabled (non-empty enabled list)
+            if config and config.scanners_enabled:
+                scanner_identifiers = {scanner.name.lower(), scanner.tool_name.lower()}
+                enabled_lower = {s.lower() for s in config.scanners_enabled}
+                if not (scanner_identifiers & enabled_lower):
+                    continue  # Skip scanner not in enabled list
+
             # Only consider scanners that are installed
             if not scanner.is_available():
                 continue

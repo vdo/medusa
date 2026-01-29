@@ -417,7 +417,7 @@ class MedusaParallelScanner:
                 )
 
         # Find ALL appropriate scanners from registry (not just one!)
-        scanners = scanner_registry.get_all_scanners_for_file(file_path)
+        scanners = scanner_registry.get_all_scanners_for_file(file_path, config=self.config)
 
         if scanners:
             all_issues = []
